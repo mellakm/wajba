@@ -130,7 +130,7 @@ export default function App() {
       </View>
       <Text style={styles.status}>{message || status}</Text>
       {button('فعّل التذكير من اليوم', () => activate(day()), '#0f766e')}
-      {button('افتح WebEtu', () => Linking.openURL(WEBETU), '#1d4ed8')}
+      {button('افتح WebEtu', () => Linking.openURL('shortcuts://run-shortcut?name=WebEtu').catch(() => Linking.openURL(WEBETU)), '#1d4ed8')}
       <Text style={styles.label}>حجزت:</Text>
       <View style={styles.row}>
         {button('يوم', () => activate(day(1)), '#b45309', styles.third)}
