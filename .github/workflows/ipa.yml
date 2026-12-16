@@ -18,27 +18,51 @@ jobs:
         with:
           channel: stable
 
+      - name: Setup logs
+        run: mkdir -p "$GITHUB_WORKSPACE/logs"
+
       - name: Apply changes
-        run: python3 patch.py app
+        shell: bash
+        run: python3 patch.py app 2>&1 | tee "$GITHUB_WORKSPACE/logs/1-apply.log"
 
       - name: Prepare
+        shell: bash
         working-directory: app
         run: |
-          flutter pub get
-          flutter build ios --config-only --release --no-codesign
-          cd ios
-          pod install
+          {
+            flutter pub get
+            flutter build ios --config-only --release --no-codesign
+            cd ios
+            pod install
+          } 2>&1 | tee "$GITHUB_WORKSPACE/logs/2-prepare.log"
 
       - name: Build unsigned
+        shell: bash
         working-directory: app/ios
         run: |
-          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build 2>&1 | tee "$GITHUB_WORKSPACE/logs/3-build.log"
 
       - name: Package IPA
         run: |
           mkdir Payload
           cp -R app/ios/build/Build/Products/Release-iphoneos/Runner.app Payload/
           zip -qr app.ipa Payload
+
+      - name: Error summary
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "### Copy this text and send it to Claude"
+            for f in "$GITHUB_WORKSPACE"/logs/*.log; do
+              echo "#### $(basename "$f")"
+              echo '```'
+              grep -E "error:|Error:|Exception|FAILED|Assertion" "$f" | head -25 || true
+              echo "---- last lines ----"
+              tail -n 12 "$f"
+              echo '```'
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
