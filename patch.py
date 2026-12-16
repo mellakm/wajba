@@ -679,7 +679,7 @@ NEW_APP = r'''  @override
           ),
           scaffoldBackgroundColor: groupedBackground,
           splashFactory: NoSplash.splashFactory,
-          pageTransitionsTheme: const PageTransitionsTheme(
+          pageTransitionsTheme: PageTransitionsTheme(
             builders: {
               TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
               TargetPlatform.android: CupertinoPageTransitionsBuilder(),
@@ -884,8 +884,6 @@ s, n4 = re.subn(r"\n[ \t]*fontFamily: 'Inter',", "", s)
 assert n4 == 2, n4
 s, n5 = re.subn(r"(?<![A-Za-z.])Switch\(", "Switch.adaptive(", s)
 assert n5 == 2, n5
-s, n6 = re.subn(r"CircularProgressIndicator\(", "CircularProgressIndicator.adaptive(", s)
-assert n6 == 3, n6
 s = sub(s, "AlertDialog(", "AlertDialog.adaptive(")
 
 a = s.index('  void _handleLogout() {')
