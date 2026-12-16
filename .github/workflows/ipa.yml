@@ -6,16 +6,11 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: fuih/webetu-apk
           ref: v1.3.0
-      - uses: actions/upload-artifact@v4
-        with:
-          name: source
-          path: |
-            lib
-            pubspec.yaml
-            ios/Runner/Info.plist
+          path: app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
@@ -23,13 +18,19 @@ jobs:
         with:
           channel: stable
 
-      - run: flutter pub get
-      - run: flutter build ios --release --no-codesign
+      - name: Apply changes
+        run: python3 patch.py app
+
+      - name: Build
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build ios --release --no-codesign
 
       - name: Package IPA
         run: |
           mkdir Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
+          cp -R app/build/ios/iphoneos/Runner.app Payload/
           zip -qr app.ipa Payload
 
       - uses: actions/upload-artifact@v4
