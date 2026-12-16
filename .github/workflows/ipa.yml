@@ -21,16 +21,23 @@ jobs:
       - name: Apply changes
         run: python3 patch.py app
 
-      - name: Build
+      - name: Prepare
         working-directory: app
         run: |
           flutter pub get
-          flutter build ios --release --no-codesign
+          flutter build ios --config-only --release --no-codesign
+          cd ios
+          pod install
+
+      - name: Build unsigned
+        working-directory: app/ios
+        run: |
+          xcodebuild -workspace Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 
       - name: Package IPA
         run: |
           mkdir Payload
-          cp -R app/build/ios/iphoneos/Runner.app Payload/
+          cp -R app/ios/build/Build/Products/Release-iphoneos/Runner.app Payload/
           zip -qr app.ipa Payload
 
       - uses: actions/upload-artifact@v4
