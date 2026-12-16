@@ -651,7 +651,8 @@ wr('lib/services/accounts_service.dart', ACCOUNTS)
 
 # ---------------------------------------------------------------- main.dart
 s = rd('lib/main.dart')
-s = sub(s, "import 'package:flutter/material.dart';\n", "import 'package:flutter/material.dart' hide Text;\n")
+s = sub(s, "import 'package:flutter/material.dart';\n",
+        "import 'package:flutter/material.dart' hide Text;\nimport 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;\n")
 s = sub(s, "import 'package:intl/date_symbol_data_local.dart';\n",
         "import 'package:intl/date_symbol_data_local.dart';\n\nimport 'i18n.dart';\n")
 s = sub(s, "  await initializeDateFormatting('fr_FR', null);\n",
